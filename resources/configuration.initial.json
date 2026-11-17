@@ -1,0 +1,112 @@
+{
+    "schema": 1,
+    "parameters": {
+        "doctrine": {
+            "label": "MySQL",
+            "connection": "%bootstrap.connection%",
+            "entity_paths": [
+                "%project_dir%/src/Entity"
+            ],
+            "migrations": {
+                "App\\Migrations": "%project_dir%/migrations"
+            }
+        },
+        "framework": {
+            "name": "Ender + MySQL",
+            "locale": "fr",
+            "locales": [
+                "fr",
+                "en"
+            ]
+        },
+        "odyssey": {
+            "cache": false
+        }
+    },
+    "modules": {
+        "App\\Module\\DoctrineModule": {
+            "all": true
+        }
+    },
+    "services": {
+        "Doctrine\\DBAL\\Connection": {
+            "factory": [
+                "App\\Factory\\DoctrineFactory",
+                "Connection"
+            ],
+            "arguments": [
+                {
+                    "service": "GalacticShrine\\Ender\\Application\\Configuration"
+                },
+                {
+                    "service": "GalacticShrine\\Ender\\Runtime\\Runtime"
+                }
+            ]
+        },
+        "Doctrine\\ORM\\EntityManagerInterface": {
+            "factory": [
+                "App\\Factory\\DoctrineFactory",
+                "EntityManager"
+            ],
+            "arguments": [
+                {
+                    "service": "Doctrine\\DBAL\\Connection"
+                },
+                {
+                    "service": "GalacticShrine\\Ender\\Application\\Configuration"
+                }
+            ]
+        },
+        "App\\Repository\\NoteRepository": {
+            "class": "App\\Repository\\NoteRepository",
+            "arguments": [
+                {
+                    "service": "Doctrine\\ORM\\EntityManagerInterface"
+                }
+            ]
+        },
+        "App\\Service\\NoteService": {
+            "class": "App\\Service\\NoteService",
+            "arguments": [
+                {
+                    "service": "App\\Repository\\NoteRepository"
+                }
+            ]
+        },
+        "App\\Controller\\HomeController": {
+            "class": "App\\Controller\\HomeController",
+            "arguments": [
+                {
+                    "service": "GalacticShrine\\Ender\\WebAppBundle\\WebApplication"
+                },
+                {
+                    "service": "App\\Service\\NoteService"
+                },
+                {
+                    "service": "GalacticShrine\\Ender\\Application\\Configuration"
+                }
+            ]
+        },
+        "App\\Command\\NoteCommand": {
+            "class": "App\\Command\\NoteCommand",
+            "arguments": [
+                {
+                    "provider": "App\\Service\\NoteService"
+                }
+            ]
+        }
+    },
+    "commands": [
+        "App\\Command\\NoteCommand"
+    ],
+    "routes": {
+        "home": {
+            "path": "/",
+            "controller": [
+                "App\\Controller\\HomeController",
+                "Index"
+            ]
+        }
+    },
+    "environments": []
+}

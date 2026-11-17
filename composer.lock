@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "4f65802a94857a5e09001a72b76ce5bd",
+  "content-hash": "078b72bc12bf96d8da7ac5f27b6d891e",
   "packages": [
     {
       "name": "doctrine/collections",
@@ -867,13 +867,14 @@
       "dist": {
         "type": "path",
         "url": "../../Php-Ender-Application",
-        "reference": "12978e9d9fbfc9a0e00f75ea9e61acdb6f2a38b7"
+        "reference": "c056d7d1959da68fc9a0b5a1be8eabcb1e567af3"
       },
       "require": {
         "ender/console": "^0.1",
         "ender/dependency-injection": "^0.1",
         "ender/dotenv": "^0.1",
         "ender/runtime": "^0.1",
+        "ender/storage-config": "^0.1",
         "php": "^8.4"
       },
       "require-dev": {
@@ -881,6 +882,7 @@
         "phpunit/phpunit": "^13.4"
       },
       "suggest": {
+        "ender/doctrine-dbal": "Required for SQLite/MySQL configuration storage",
         "ender/http-kernel": "Required for API applications and RouteLoader",
         "ender/webapp": "Required for WebKernel",
         "ext-yaml": "Optional YAML application configuration"
@@ -899,7 +901,7 @@
       "license": [
         "BSD-3-Clause"
       ],
-      "description": "Explicit PHP-first application bootstrap, optional YAML, console and web integration.",
+      "description": "Application lifecycle with authoritative MySQL, SQLite, JSON or YAML configuration.",
       "transport-options": {
         "symlink": true,
         "relative": true
@@ -2002,6 +2004,34 @@
         "BSD-3-Clause"
       ],
       "description": "Optional versioned structured storage with JSON, YAML, SQLite and MySQL backends.",
+      "transport-options": {
+        "symlink": true,
+        "relative": true
+      }
+    },
+    {
+      "name": "ender/storage-config",
+      "version": "0.1.0",
+      "dist": {
+        "type": "path",
+        "url": "../../Php-Ender-StorageConfig",
+        "reference": "05d90be4df9217995e5ad2dcbb1c6925f6cbe535"
+      },
+      "require": {
+        "ender/config": "^0.1",
+        "ender/storage": "^0.1",
+        "php": "^8.4"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "GalacticShrine\\Ender\\StorageConfigBridge\\": ""
+        }
+      },
+      "license": [
+        "BSD-3-Clause"
+      ],
+      "description": "Optional versioned storage adapter for Ender configuration.",
       "transport-options": {
         "symlink": true,
         "relative": true

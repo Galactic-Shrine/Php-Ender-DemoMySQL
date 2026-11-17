@@ -1,50 +1,67 @@
-# Ender + MySQL
+# Ender + MySQL — alpha.16
 
-Application autonome **ender/demo-mysql**, profil **web**, stockage **mysql** par défaut. Ses dépendances, son espace de noms App et ses données lui appartiennent.
+Application autonome ender/demo-mysql, profil web. **Configuration active dans mysql** : paramètres, modules, services, commandes et routes. Chaque projet garde ses dépendances, ses sources et ses données.
 
 ## Démarrage
 
-Depuis ce dossier :
+Depuis ce dossier, installer les dépendances :
 
     composer install
+
+Préparer les coordonnées minimales du stockage dans .env/.env.local ou dans le processus. Dans un nouvel export, initialiser explicitement :
+
+    php bin/console config:init --file=resources/configuration.initial.json --execute
+    php bin/console config:status
     php bin/console about
-    composer test
 
-Pour servir l'application :
+La copie de développement présente sur cette machine est déjà initialisée. config:init refuse d'écraser une configuration existante.
 
-    php bin/console assets:install
-    php -S 127.0.0.1:8081 -t public
+Le fichier resources/configuration.initial.json sert uniquement au premier import. Il ne sera jamais relu au démarrage et peut être retiré après installation. Aucun fichier PHP du dossier config ne fournit de réglages au noyau.
 
-## Base de données
+## Modifier la configuration
 
-MySQL est obligatoire pour ce profil : aucun repli SQLite n'est effectué. L'extension pdo_mysql est requise. Les paramètres non secrets sont dans .env ; renseigner DB_PASSWORD et MYSQL_ROOT_PASSWORD dans .env.local, ou les fournir par l'environnement. Pour le serveur Docker local, compose.yaml utilise un volume propre et le port 127.0.0.1:13306.
+    php bin/console config:status
+    php bin/console config:export --file=var/configuration-edit.json
+
+Après édition du document, utiliser la révision affichée, par exemple :
+
+    php bin/console config:import --file=var/configuration-edit.json --expected-revision=1 --execute
+
+Une révision périmée est refusée. L'export est privé et peut contenir les paramètres de connexion applicatifs ; il refuse un fichier de destination existant.
+
+Les quatre backends MySQL, SQLite, JSON et YAML sont disponibles. Le backend SQL requiert ender/doctrine-dbal et son extension PDO ; YAML requiert ext-yaml. Pour changer de stockage, exporter le document, changer les coordonnées de démarrage puis l'initialiser dans la destination. La source reste conservée.
+
+## MySQL et données métier
+
+Le stockage de configuration et les notes utilisent MySQL. Les coordonnées nécessaires au démarrage sont DB_HOST, DB_PORT, DB_NAME, DB_USER et DB_PASSWORD. Le service Docker local utilise aussi MYSQL_ROOT_PASSWORD pour son provisionnement.
+
+Dans un nouvel export, démarrer la base avant config:init. Fournir les mots de passe dans .env.local :
 
     docker compose --env-file .env --env-file .env.local up -d --wait
 
-Le démarrage HTTP ne crée pas de table. Initialiser explicitement la démonstration :
+Le serveur utilise le port local 13306 et le volume ender-demo-mysql_mysql-data. Le modèle initial copie une fois les coordonnées SQL dans les paramètres Doctrine stockés. Ces paramètres deviennent ensuite indépendants des variables de démarrage.
+
+Après initialisation de la configuration, appliquer les migrations métier et créer une note :
 
     php bin/console migrations:plan
     php bin/console migrations:migrate --execute
     php bin/console demo:notes add "Ma première note"
-    php bin/console demo:notes
 
-La page d'accueil affiche les notes via Controller → Service → Repository → Doctrine ORM, avec des identifiants GsId. La saisie en base est disponible par la console. Un retour arrière avec migrations:migrate --target=0 --execute supprime la table et ses notes.
+La page lit les notes via Controller → Service → Repository → Doctrine ORM. Les identifiants sont des GsId. Le démarrage n'exécute pas de migration métier.
 
-Le test tests/database.php utilise un schéma MySQL dédié nommé ender_test_*. Fournir ENDER_TEST_APP_DATABASE ; le test refuse les tables de démonstration déjà présentes. Les paramètres DB_HOST/DB_PORT/DB_USER/DB_PASSWORD peuvent être fournis par le processus. Il vérifie migrations, ORM, GsId, rendu HTML et descente, puis nettoie ses propres tables.
+## Serveur local
 
-## Organisation
+    php bin/console assets:install
+    php -S 127.0.0.1:8081 -t public
 
-- public/index.php : entrée HTTP lorsque le profil en dispose.
-- bin/console : entrée CLI commune.
-- src/Kernel.php : noyau propre à l'application.
-- config/packages/ : paramètres ; config/services.php : services ; config/routes.php et config/routes/ : routes pour les profils HTTP.
-- config/bundles.php : modules Ender explicitement activés par environnement.
-- src/Controller, Service, Repository, Entity et Command : responsabilités séparées, selon les besoins du profil.
-- templates et translations : vues Odyssey et catalogues JSON pour les applications web.
-- assets : sources ; public/assets : copie installée avec assets:install.
-- var/cache et var/log : données d'exécution ; var/storage : données persistantes à conserver.
-- tests/smoke.php : vérifications propres au projet, sans dépendance au projet QualityAssurance.
+## Vérification et organisation
 
-La configuration PHP est active par défaut. Un fichier packages, services ou routes peut être remplacé par son équivalent .yaml/.yml avec ext-yaml ; ne pas conserver deux formats pour le même nom. Les services YAML utilisent une déclaration class/arguments explicite. Il ne s'agit pas de la syntaxe complète de Symfony DI et aucun autowiring implicite n'est activé.
+    composer test
 
-[Architecture et configuration](../../Php-Ender-Documentation/APPLICATIONS.md). Les versions des dépendances sont conservées dans composer.lock. Les dépôts path locaux ne ciblent que les composants requis.
+tests/smoke.php utilise une configuration JSON temporaire et son propre autoload. Il ne modifie pas les réglages persistés de l'application.
+
+Les profils SQL ont aussi tests/database.php : configuration SQL isolée, migrations, ORM, GsId, rendu et descente. Pour MySQL, fournir ENDER_TEST_APP_DATABASE avec un schéma dédié ender_test_*.
+
+src contient le code ; les fabriques éventuelles sont dans src/Factory. public est la seule racine web. Les templates, traductions et assets restent des ressources. var/config et var/storage contiennent des données persistantes ; var/cache est régénérable.
+
+[Contrat complet de configuration](../../Php-Ender-Documentation/APPLICATIONS.md) · [Validation alpha.16](../../Php-Ender-Documentation/VALIDATION-ALPHA16.md).
