@@ -1,0 +1,13 @@
+{% extends "base.odyssey" %}
+{% block content %}
+<section class="hero">
+<div class="eyebrow">{{ database }} / DOCTRINE ORM / GSID</div>
+<h1>{{ 'app.notes' | trans }}</h1>
+<p class="hero-lead">{{ 'app.database' | trans }} : {{ database }}</p>
+</section>
+<section class="section"><div class="feature-grid">
+{% if notes %}{% for note in notes %}
+<article class="feature-card"><h2>{{ note.title }}</h2><p style="overflow-wrap:anywhere">{{ note.id }}</p></article>
+{% endfor %}{% else %}<p>{{ 'app.empty' | trans }}</p>{% endif %}
+</div></section>
+{% endblock %}

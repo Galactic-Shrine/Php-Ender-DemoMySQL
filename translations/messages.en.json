@@ -1,0 +1,9 @@
+{
+  "app.title": "Ender + MySQL",
+  "app.welcome": "Welcome to your Ender application.",
+  "app.description": "An application with its own kernel, controllers, services and Odyssey views.",
+  "app.notes": "Saved notes",
+  "app.empty": "No notes saved.",
+  "app.database": "Database",
+  "app.note_title": "Title"
+}
