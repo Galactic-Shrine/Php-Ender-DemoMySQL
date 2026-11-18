@@ -27,7 +27,13 @@ final class DoctrineFactory
                 throw new \RuntimeException('Cannot create SQLite data directory.');
             }
         }
-        $Connection = ConnectionFactory::Create($Parameters, (new DbalConfiguration())->setTypeProvider($Registry));
+        $DbalConfig = (new DbalConfiguration())->setTypeProvider($Registry);
+        $Middlewares = [];
+        foreach ($Configuration->Get('doctrine.middlewares', []) as $Id) {
+            if ($Runtime->Services()->Has($Id)) { $Middlewares[] = $Runtime->Services()->Get($Id); }
+        }
+        $DbalConfig->setMiddlewares($Middlewares);
+        $Connection = ConnectionFactory::Create($Parameters, $DbalConfig);
         $Runtime->OnTerminate(static fn () => $Connection->close());
         return $Connection;
     }
