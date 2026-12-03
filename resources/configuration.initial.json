@@ -83,13 +83,7 @@
             "class": "App\\Controller\\HomeController",
             "arguments": [
                 {
-                    "service": "GalacticShrine\\Ender\\WebAppBundle\\WebApplication"
-                },
-                {
                     "service": "App\\Service\\NoteService"
-                },
-                {
-                    "service": "GalacticShrine\\Ender\\Application\\Configuration"
                 }
             ]
         },

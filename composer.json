@@ -10,7 +10,8 @@
         "ender/doctrine-orm": "^0.1",
         "ender/doctrine-console": "^0.1",
         "ender/doctrine-gsid": "^0.1",
-        "ext-pdo_mysql": "*"
+        "ext-pdo_mysql": "*",
+        "ender/framework-bundle": "^0.1"
     },
     "autoload": {
         "psr-4": {
