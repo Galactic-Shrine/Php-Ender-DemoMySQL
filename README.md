@@ -71,3 +71,7 @@ src contient le code ; les fabriques éventuelles sont dans src/Factory. public 
 Le moteur ender/recipes est installé parmi les dépendances de développement. Utiliser recipes:list, recipes:plan, recipes:apply et recipes:remove ; voir [le guide](../../Php-Ender-Documentation/RECIPES.md).
 
 DevTool est activé pour le développement local. Son interface et sa barre utilisent **OdysseyTE**. L'historique est accessible à /_devtool sur le serveur de cette application. [Fonctions et limites](../../Php-Ender-Documentation/DEVTOOL.md).
+
+## Contrôleurs
+
+Cette application utilise AbstractController de FrameworkBundle. Render passe par OdysseyTE ; les services métier restent injectés par le constructeur. Les définitions correspondantes restent dans le stockage de configuration choisi.
